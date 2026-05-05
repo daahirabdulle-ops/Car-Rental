@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>RentFlow | Responsive Car Rental Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ========= RESPONSIVE SYSTEM CONTAINER ========= */
+        .system-container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        /* ========= SIDEBAR - COLLAPSIBLE ON MOBILE ========= */
+        .aside {
+            width: 280px;
+            background: linear-gradient(180deg, #0b1423 0%, #0a0f1a 100%);
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 6px 0 18px rgba(0, 0, 0, 0.06);
+            transition: transform 0.25s ease, width 0.2s;
+            flex-shrink: 0;
+            overflow-y: auto;
+            z-index: 20;
+        }
+
+        /* Mobile off-canvas style */
+        @media (max-width: 768px) {
+            .aside {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                transform: translateX(-100%);
+                width: 260px;
+                z-index: 1000;
+                transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+                box-shadow: 2px 0 24px rgba(0,0,0,0.2);
+            }
+            .aside.mobile-open {
+                transform: translateX(0);
+            }
+            .main-content {
+                width: 100%;
+            }
+            .content-panel {
+                padding: 18px 16px !important;
+            }
+            .stats-grid {
+                gap: 14px !important;
+                grid-template-columns: 1fr 1fr !important;
+            }
+            .form-panel, .report-panel, .welcome-section {
+                padding: 20px 18px !important;
+                border-radius: 24px !important;
+            }
+            .form-title {
+                font-size: 1.4rem !important;
+            }
+            .stat-number {
+                font-size: 1.8rem !important;
+            }
+            .report-table th, .report-table td {
+                padding: 10px 6px !important;
+                font-size: 0.8rem;
+            }
+            .header {
+                padding: 0 20px !important;
+            }
+            .system-name {
+                font-size: 1.3rem !important;
+            }
+            .system-name small {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+
+        /* Tablet styles (between 769px and 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .aside {
+                width: 250px;
+            }
+            .content-panel {
+                padding: 24px 24px !important;
+            }
+            .stats-grid {
+                gap: 20px;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+
+        /* Desktop wide */
+        @media (min-width: 1280px) {
+            .content-panel {
+                padding: 32px 44px;
+            }
+        }
+
+        /* Mobile menu button (visible only on small screens) */
+        .mobile-menu-btn {
+            display: none;
+            background: #f1f5f9;
+            border: none;
+            font-size: 1.5rem;
+            padding: 8px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            align-items: center;
+            gap: 8px;
+            margin-right: 12px;
+            font-weight: 500;
+            color: #1e293b;
+            transition: 0.2s;
+        }
+        .mobile-menu-btn:hover {
+            background: #e2e8f0;
+        }
+        .overlay-mobile {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 999;
+            backdrop-filter: blur(2px);
+        }
+        .overlay-mobile.active {
+            display: block;
+        }
+
+        /* aside brand & nav */
+        .aside-brand {
+            padding: 28px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 20px;
+        }
+        .aside-brand h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF 0%, #b9e0ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .aside-brand p {
+            font-size: 0.7rem;
+            color: #7e95b0;
+            margin-top: 6px;
+        }
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 16px 20px 16px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-weight: 500;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #cbd5e6;
+        }
+        .nav-item i {
+            width: 28px;
+            font-style: normal;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .nav-item:hover, .forms-header:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+        .nav-item.active {
+            background: #2c3e66;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .forms-group {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 0;
+            margin-top: 4px;
+        }
+        .forms-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #cbd5e6;
+            font-weight: 500;
+        }
+        .forms-header .forms-label {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .toggle-icon {
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+        .sub-forms {
+            display: flex;
+            flex-direction: column;
+            margin-left: 36px;
+            margin-top: 6px;
+            margin-bottom: 8px;
+            gap: 6px;
+        }
+        .sub-forms .sub-item {
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #b9c7dc;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sub-forms .sub-item.active-sub, .sub-forms .sub-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        /* header styles */
+        .header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02), 0 1px 0 #eef2f6;
+            padding: 0 32px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e9edf2;
+            flex-shrink: 0;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .system-name {
+            font-size: 1.65rem;
+            font-weight: 700;
+            background: linear-gradient(130deg, #1f3a5f, #2b4c7c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logout-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e293b;
+        }
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+        .content-panel {
+            padding: 28px 36px;
+            transition: 0.2s;
+        }
+        /* stats & cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin: 24px 0 32px 0;
+        }
+        .stat-card {
+            background: white;
+            padding: 22px 20px;
+            border-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f6;
+            transition: 0.2s;
+        }
+        .stat-card h3 {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #4b6a8b;
+            margin-bottom: 10px;
+        }
+        .stat-number {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: #0f2b3d;
+        }
+        .welcome-section {
+            background: white;
+            padding: 24px 28px;
+            border-radius: 32px;
+            margin-bottom: 20px;
+            border: 1px solid #eef2f6;
+        }
+        .form-panel, .report-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 28px 30px;
+            border: 1px solid #eef2f6;
+        }
+        .form-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            border-left: 5px solid #2c5f8a;
+            padding-left: 18px;
+            color: #1e3a5f;
+        }
+        .form-group {
+            margin-bottom: 22px;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+            color: #2c3e50;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 24px;
+            border: 1px solid #cfdfed;
+            background: #ffffff;
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus {
+            border-color: #2c5f8a;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44, 95, 138, 0.1);
+        }
+        button.submit-btn {
+            background: #1f4870;
+            color: white;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .message-area {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 24px;
+            font-weight: 500;
+        }
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            overflow-x: auto;
+            display: block;
+        }
+        .report-table thead, .report-table tbody {
+            display: table;
+            width: 100%;
+        }
+        .report-table th, .report-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .badge {
+            background: #e0f2fe;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        @media (max-width: 600px) {
+            .report-table th, .report-table td {
+                font-size: 0.75rem;
+                padding: 8px 6px;
+            }
+            .form-title {
+                font-size: 1.3rem;
+            }
+            .submit-btn {
+                width: 100%;
+            }
+            .stat-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="system-container">
+    <!-- Overlay for mobile -->
+    <div class="overlay-mobile" id="mobileOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="aside" id="sidebar">
+        <div class="aside-brand">
+            <h2>🚗 RentFlow</h2>
+            <p>Car Rental System</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item" data-view="dashboard">
+                <i>📊</i> <span>Dashboard</span>
+            </div>
+            <div class="forms-group">
+                <div class="forms-header" id="formsToggle">
+                    <div class="forms-label">
+                        <i>📋</i> <span>Forms</span>
+                    </div>
+                    <span class="toggle-icon" id="toggleIcon">▼</span>
+                </div>
+                <div class="sub-forms" id="subFormsContainer">
+                    <div class="sub-item" data-subform="car_form">
+                        <i>🚙</i> Car Registration
+                    </div>
+                    <div class="sub-item" data-subform="customer_form">
+                        <i>👤</i> Customer Form
+                    </div>
+                </div>
+            </div>
+            <div class="nav-item" data-view="report">
+                <i>📑</i> <span>Report</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">☰ Menu</button>
+                <div class="system-name">Car Rental <small>System</small></div>
+            </div>
+            <button class="logout-btn" id="logoutBtn"><span>🚪</span> Logout</button>
+        </header>
+        <div class="content-panel" id="dynamicPanel"></div>
+    </div>
+</div>
+
+<script>
+    // ---------- GLOBAL STATE ----------
+    let activeView = 'dashboard';       // 'dashboard', 'forms_car_form', 'forms_customer_form', 'report'
+    let activeSubForm = 'car_form';
+
+    // Data collections
+    let carsCollection = [
+        { id: 1, model: "Toyota prada", plate: "ABC-1234", year: 2026, status: "Available" },
+        { id: 2, model: "Toyota surf ", plate: "ABC-9876", year: 2025, status: "Rented" }
+    ];
+    let customersCollection = [
+        { id: 101, name: "xasan omae adow ", license: "SB987654", phone: "617718387" },
+        { id: 102, name: "khaalid abuukar xuseen ", license: "SB456123", phone: "612345678" }
+    ];
+
+    // Helper functions
+    function nextCarId() { return carsCollection.length ? Math.max(...carsCollection.map(c => c.id)) + 1 : 1; }
+    function nextCustomerId() { return customersCollection.length ? Math.max(...customersCollection.map(c => c.id)) + 1 : 101; }
+
+    // DOM elements
+    const dynamicPanel = document.getElementById('dynamicPanel');
+    const formsToggle = document.getElementById('formsToggle');
+    const subFormsContainer = document.getElementById('subFormsContainer');
+    const toggleIcon = document.getElementById('toggleIcon');
+    let subFormsVisible = true;
+
+    // Mobile sidebar logic
+    const sidebar = document.getElementById('sidebar');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+
+    function closeMobileSidebar() {
+        if (sidebar) sidebar.classList.remove('mobile-open');
+        if (mobileOverlay) mobileOverlay.classList.remove('active');
+    }
+    function openMobileSidebar() {
+        if (window.innerWidth <= 768) {
+            sidebar.classList.add('mobile-open');
+            mobileOverlay.classList.add('active');
+        }
+    }
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+    }
+    if (mobileOverlay) {
+        mobileOverlay.addEventListener('click', closeMobileSidebar);
+    }
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768 && sidebar.classList.contains('mobile-open')) {
+            closeMobileSidebar();
+        }
+    });
+
+    // set view and render
+    function setActiveView(viewType, subFormType = null) {
+        if (viewType === 'forms') {
+            if (subFormType) activeSubForm = subFormType;
+            activeView = 'forms_' + activeSubForm;
+        } else {
+            activeView = viewType;
+        }
+        renderContent();
+        updateNavActiveState();
+        if (window.innerWidth <= 768) closeMobileSidebar();
+    }
+
+    function updateNavActiveState() {
+        document.querySelectorAll('.nav-item').forEach(item => {
+            const view = item.getAttribute('data-view');
+            if ((view === 'dashboard' && activeView === 'dashboard') ||
+                (view === 'report' && activeView === 'report')) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+        document.querySelectorAll('.sub-item').forEach(sub => {
+            const subType = sub.getAttribute('data-subform');
+            const isActive = (activeView === 'forms_car_form' && subType === 'car_form') ||
+                             (activeView === 'forms_customer_form' && subType === 'customer_form');
+            if (isActive) sub.classList.add('active-sub');
+            else sub.classList.remove('active-sub');
+        });
+    }
+
+    function renderContent() {
+        if (activeView === 'dashboard') renderDashboard();
+        else if (activeView === 'forms_car_form') renderCarForm();
+        else if (activeView === 'forms_customer_form') renderCustomerForm();
+        else if (activeView === 'report') renderReport();
+        else renderDashboard();
+    }
+
+    // Dashboard
+    function renderDashboard() {
+        const totalCars = carsCollection.length;
+        const rentedCars = carsCollection.filter(c => c.status === 'Rented').length;
+        const availableCars = carsCollection.filter(c => c.status === 'Available').length;
+        const totalCustomers = customersCollection.length;
+        const html = `
+            <div class="welcome-section">
+                <h1>🚘 Welcome Car Rental</h1>
+                <p style="margin-top: 8px; color: #406e8e;">Car rental overview & management</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><h3>🚗 Total Vehicles</h3><div class="stat-number">${totalCars}</div></div>
+                <div class="stat-card"><h3>✅ Available</h3><div class="stat-number">${availableCars}</div></div>
+                <div class="stat-card"><h3>🔑 Rented</h3><div class="stat-number">${rentedCars}</div></div>
+                <div class="stat-card"><h3>👥 Customers</h3><div class="stat-number">${totalCustomers}</div></div>
+            </div>
+            <div style="background: white; border-radius: 28px; padding: 24px; border:1px solid #eef2f6;">
+                <h3 style="margin-bottom: 12px;">📋 Quick actions</h3>
+                <p style="color:#2c6285;">✔️ Use <strong>Forms</strong> to add cars or customers.<br>✔️ View all registered data under <strong>Report</strong> section.</p>
+            </div>
+        `;
+        dynamicPanel.innerHTML = html;
+    }
+
+    // Car Form
+    function renderCarForm() {
+        const html = `
+            <div class="form-panel">
+                <div class="form-title">🚙 Car Registration Form</div>
+                <form id="carFormElement">
+                    <div class="form-group"><label>Model / Brand</label><input type="text" id="carModel" placeholder="enter your car Model " required></div>
+                    <div class="form-group"><label>License Plate</label><input type="text" id="carPlate" placeholder="ABC-1234" required></div>
+                    <div class="form-group"><label>Year</label><input type="number" id="carYear" placeholder="2024" required></div>
+                    <div class="form-group"><label>Status</label><select id="carStatus"><option value="Available">Available</option><option value="Rented">Rented</option></select></div>
+                    <button type="submit" class="submit-btn">➕ Add Car</button>
+                </form>
+                <div id="formMessage" class="message-area" style="display: none;"></div>
+                <div style="margin-top: 24px;"><strong>📌 Recently Added:</strong> <span id="recentCarHint"></span></div>
+            </div>
+        `;
+        dynamicPanel.innerHTML = html;
+        updateCarPreview();
+        const carForm = document.getElementById('carFormElement');
+        carForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const model = document.getElementById('carModel').value.trim();
+            const plate = document.getElementById('carPlate').value.trim();
+            const year = parseInt(document.getElementById('carYear').value);
+            const status = document.getElementById('carStatus').value;
+            if (!model || !plate || isNaN(year)) {
+                showMessage('Please fill all fields.', 'error', 'formMessage');
+                return;
+            }
+            const newCar = { id: nextCarId(), model, plate: plate.toUpperCase(), year, status };
+            carsCollection.push(newCar);
+            showMessage(`✅ Car "${model}" added!`, 'success', 'formMessage');
+            carForm.reset();
+            updateCarPreview();
+        });
+    }
+
+    function updateCarPreview() {
+        const span = document.getElementById('recentCarHint');
+        if (span) {
+            const last = carsCollection.slice(-3).map(c => `${c.model} (${c.plate})`).join(', ');
+            span.innerText = last || 'No cars yet';
+        }
+    }
+
+    // Customer Form
+    function renderCustomerForm() {
+        const html = `
+            <div class="form-panel">
+                <div class="form-title">👤 Customer Registration</div>
+                <form id="customerFormElement">
+                    <div class="form-group"><label>Full Name</label><input type="text" id="custName" placeholder="enter your full name " required></div>
+                    <div class="form-group"><label>Driver's License</label><input type="text" id="custLicense" placeholder="SB987654" required></div>
+                    <div class="form-group"><label>Phone Number</label><input type="text" id="custPhone" placeholder="+252 61738018" required></div>
+                    <button type="submit" class="submit-btn">➕ Register Customer</button>
+                </form>
+                <div id="customerMessageArea" class="message-area" style="display: none;"></div>
+                <div style="margin-top: 24px;"><strong>📌 Customer Registry:</strong> <span id="customerPreviewSpan"></span></div>
+            </div>
+        `;
+        dynamicPanel.innerHTML = html;
+        updateCustomerPreviewUI();
+        const form = document.getElementById('customerFormElement');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('custName').value.trim();
+            const license = document.getElementById('custLicense').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            if (!name || !license || !phone) {
+                showMessage('Complete all fields', 'error', 'customerMessageArea');
+                return;
+            }
+            const newCustomer = { id: nextCustomerId(), name, license, phone };
+            customersCollection.push(newCustomer);
+            showMessage(`✅ ${name} registered!`, 'success', 'customerMessageArea');
+            form.reset();
+            updateCustomerPreviewUI();
+        });
+    }
+
+    function updateCustomerPreviewUI() {
+        const span = document.getElementById('customerPreviewSpan');
+        if (span) {
+            const last = customersCollection.slice(-3).map(c => `${c.name} (${c.license})`).join(', ');
+            span.innerText = last || 'No customers';
+        }
+    }
+
+    function showMessage(msg, type, elementId) {
+        const msgDiv = document.getElementById(elementId);
+        if (msgDiv) {
+            msgDiv.style.display = 'block';
+            msgDiv.style.background = type === 'success' ? '#e0f2e9' : '#ffe6e5';
+            msgDiv.style.color = type === 'success' ? '#0f5c3f' : '#b91c1c';
+            msgDiv.innerText = msg;
+            setTimeout(() => { msgDiv.style.display = 'none'; }, 2600);
+        }
+    }
+
+    // Report with responsive table
+    function renderReport() {
+        const carRows = carsCollection.map(car => `
+            <tr>
+                <td>${car.id}</td><td>${car.model}</td><td>${car.plate}</td><td>${car.year}</td><td><span class="badge">${car.status}</span></td>
+            </tr>
+        `).join('');
+        const customerRows = customersCollection.map(cust => `
+            <tr><td>${cust.id}</td><td>${cust.name}</td><td>${cust.license}</td><td>${cust.phone}</td></tr>
+        `).join('');
+        const html = `
+            <div class="report-panel">
+                <div class="form-title">📊 Fleet & Customer Report</div>
+                <h3 style="margin: 20px 0 12px 0;">🚘 Vehicle Fleet</h3>
+                <div style="overflow-x: auto;">
+                    <table class="report-table">
+                        <thead><tr><th>ID</th><th>Model</th><th>Plate</th><th>Year</th><th>Status</th></tr></thead>
+                        <tbody>${carRows || '<tr><td colspan="5" style="text-align:center">No vehicles</td></tr>'}</tbody>
+                    </table>
+                </div>
+                <h3 style="margin: 36px 0 12px 0;">👥 Registered Customers</h3>
+                <div style="overflow-x: auto;">
+                    <table class="report-table">
+                        <thead><tr><th>ID</th><th>Full Name</th><th>License</th><th>Phone</th></tr></thead>
+                        <tbody>${customerRows || '<tr><td colspan="4" style="text-align:center">No customers</td></tr>'}</tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 28px; font-size:0.85rem; color:#4b6e8a;">📌 Live data from Car & Customer forms.</div>
+            </div>
+        `;
+        dynamicPanel.innerHTML = html;
+    }
+
+    // Aside interactions & toggle subforms
+    function initAside() {
+        if (formsToggle) {
+            formsToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                subFormsVisible = !subFormsVisible;
+                subFormsContainer.style.display = subFormsVisible ? 'flex' : 'none';
+                toggleIcon.innerText = subFormsVisible ? '▼' : '▶';
+            });
+            subFormsContainer.style.display = 'flex';
+            toggleIcon.innerText = '▼';
+        }
+        document.querySelector('.nav-item[data-view="dashboard"]')?.addEventListener('click', () => setActiveView('dashboard'));
+        document.querySelector('.nav-item[data-view="report"]')?.addEventListener('click', () => setActiveView('report'));
+        document.querySelector('.sub-item[data-subform="car_form"]')?.addEventListener('click', () => setActiveView('forms', 'car_form'));
+        document.querySelector('.sub-item[data-subform="customer_form"]')?.addEventListener('click', () => setActiveView('forms', 'customer_form'));
+    }
+
+    function setupLogout() {
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                alert('🚪 Logged out (Demo session). Redirecting to dashboard.');
+                setActiveView('dashboard');
+            });
+        }
+    }
+
+    function init() {
+        initAside();
+        setupLogout();
+        setActiveView('dashboard');
+    }
+    init();
+</script>
+</body>
+</html>
